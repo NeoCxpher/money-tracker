@@ -42,12 +42,16 @@ export function cancel(items: Waiting[], id: string): Waiting[] {
   })
 }
 
-/** Saved and waiting spends as one list, newest first, each once. */
-export function mergeSpends(saved: Spend[], waiting: Waiting[]): Spend[] {
+/** Edits and deletes that are shown before the server confirms them. Null means deleted. */
+export type Changes = ReadonlyMap<string, Spend | null>
+
+/** Saved, waiting and just changed spends as one list, newest first, each once. */
+export function mergeSpends(saved: Spend[], waiting: Waiting[], changes: Changes = new Map()): Spend[] {
   const known = new Map(waiting.map((item) => [item.spend.id, item]))
   const savedIds = new Set(saved.map((spend) => spend.id))
   return [
-    ...saved.filter((spend) => !known.get(spend.id)?.cancelled),
+    ...saved.filter((spend) => !known.get(spend.id)?.cancelled && !changes.has(spend.id)),
+    ...[...changes.values()].filter((spend) => spend !== null),
     ...waiting.filter((item) => !item.cancelled && !savedIds.has(item.spend.id)).map((item) => item.spend),
   ].sort((a, b) =>
     b.spent_on.localeCompare(a.spent_on) || Date.parse(b.created_at) - Date.parse(a.created_at))

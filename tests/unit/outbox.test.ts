@@ -48,6 +48,13 @@ test('a cancelled spend is hidden even if it was saved', () => {
   expect(mergeSpends([spend(1)], [waiting(1, { cancelled: true })])).toEqual([])
 })
 
+test('changes show before they are saved, in the right place', () => {
+  const changes = new Map([[spend(1).id, null], [spend(2).id, spend(2, { spent_on: '2027-01-01' })], [spend(4).id, spend(4)]])
+  expect(mergeSpends([spend(3), spend(2), spend(1)], [], changes)).toEqual([
+    spend(4), spend(3), spend(2, { spent_on: '2027-01-01' }),
+  ])
+})
+
 test('cancelling forgets a spend never sent, but remembers to delete one that was', () => {
   expect(cancel([waiting(1), waiting(2)], spend(1).id)).toEqual([waiting(2)])
   expect(cancel([waiting(1, { sent: true })], spend(1).id)).toEqual([waiting(1, { sent: true, cancelled: true })])

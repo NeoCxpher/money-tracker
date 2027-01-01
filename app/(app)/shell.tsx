@@ -1,16 +1,17 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import {
-  createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore,
+  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore,
 } from 'react'
 import { formatPaise } from '@/lib/money'
 import { changeSpend, deleteSpend, saveSpend } from '@/lib/spends/actions'
-import type { Waiting } from '@/lib/spends/outbox'
+import type { Changes, Waiting } from '@/lib/spends/outbox'
 import type { Category, Spend } from '@/lib/spends/types'
 import styles from './shell.module.css'
 import { SpendForm } from './spend-form'
+import { useFresh } from './use-fresh'
 import { useOutbox } from './use-outbox'
 
 const MESSAGE_MS = 8_000
@@ -20,12 +21,13 @@ type Message = { text: string; undo?: () => void }
 type ShellValue = {
   categories: Category[]
   waiting: Waiting[]
-  /** Changes shown before the server confirms them. Null means deleted. */
-  changes: ReadonlyMap<string, Spend | null>
+  changes: Changes
   openAdd(): void
   openEdit(spend: Spend): void
   move(spend: Spend, category: Category): void
   remove(spend: Spend): void
+  /** For a link's onNavigate. Without a connection, a page would open as the browser's own error page. */
+  stayIfOffline(event: { preventDefault(): void }, name: string): void
 }
 
 const ShellContext = createContext<ShellValue | null>(null)
@@ -47,6 +49,7 @@ function subscribeOnline(listener: () => void) {
 
 const TABS = [
   { href: '/', name: 'Home', icon: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z' },
+  { href: '/history', name: 'History', icon: 'M5 6h14M5 12h14M5 18h9' },
 ]
 
 const nameOf = (spend: Spend) => spend.note || 'Cash'
@@ -57,25 +60,27 @@ export function Shell({ userId, timeZone, categories, children }: {
   categories: Category[]
   children: React.ReactNode
 }) {
-  const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true)
-  const { waiting, failed, add, takeBack, retry } = useOutbox(userId)
+  const track = useFresh(categories)
+  const { waiting, failed, add, takeBack, retry } = useOutbox(userId, track)
   const [message, setMessage] = useState<Message | null>(null)
-  const [changes, setChanges] = useState<ReadonlyMap<string, Spend | null>>(new Map())
+  const [changes, setChanges] = useState<Changes>(new Map())
   const [editing, setEditing] = useState<Spend | null>(null)
   const queue = useRef<Promise<unknown>>(Promise.resolve())
 
   // The Add and Edit screens live in the address, so the phone's Back button closes them. Changing it
   // this way doesn't ask the server for anything, so they also open without a connection.
   const opener = useRef<Element | null>(null)
+  const openedId = useRef('')
   const pushed = useRef(false)
   const edited = editing && params.get('edit') === editing.id ? editing : null
   const open = params.has('add') || edited !== null
 
   const openScreen = useCallback((name: string, value: string) => {
     opener.current = document.activeElement
+    openedId.current = value
     pushed.current = true
     setMessage(null)
     const url = new URL(window.location.href)
@@ -94,8 +99,13 @@ export function Shell({ userId, timeZone, categories, children }: {
   useEffect(() => {
     if (open) return
     pushed.current = false
-    if (opener.current instanceof HTMLElement) opener.current.focus({ preventScroll: true })
+    // An edited spend may have moved to another day, so look for its new place.
+    const target = opener.current?.isConnected
+      ? opener.current
+      : openedId.current && document.querySelector(`[data-spend="${openedId.current}"]`)
+    if (target instanceof HTMLElement) target.focus({ preventScroll: true })
     opener.current = null
+    openedId.current = ''
   }, [open])
 
   /** Show a change at once, save it, and put things back if that fails. */
@@ -109,18 +119,13 @@ export function Shell({ userId, timeZone, categories, children }: {
     })
     // One after another, so that Undo can't overtake the change it undoes.
     queue.current = queue.current.then(async () => {
+      const whenFresh = track()
       const { ok } = await save().catch(() => ({ ok: false }))
-      if (!ok) {
-        settle()
-        setMessage({ text: `${problem} Check your connection and try again.` })
-        return
-      }
-      startTransition(() => {
-        settle()
-        router.refresh()
-      })
+      if (ok) return whenFresh(settle)
+      settle()
+      setMessage({ text: `${problem} Check your connection and try again.` })
     })
-  }, [router])
+  }, [track])
 
   const update = useCallback((before: Spend, after: Spend, text: string) => {
     const problem = `Couldn’t change ${nameOf(before)}.`
@@ -148,6 +153,11 @@ export function Shell({ userId, timeZone, categories, children }: {
         undo: () => apply(spend.id, spend, () => saveSpend(spend), `Couldn’t bring back ${nameOf(spend)}.`),
       })
     },
+    stayIfOffline(event, name) {
+      if (navigator.onLine) return
+      event.preventDefault()
+      setMessage({ text: `${name} will open when you’re back online.` })
+    },
   }), [apply, categories, changes, openScreen, update, waiting])
 
   function save(spend: Spend) {
@@ -165,13 +175,6 @@ export function Shell({ userId, timeZone, categories, children }: {
         apply(spend.id, null, () => deleteSpend(spend.id), `Couldn’t take back ${nameOf(spend)}.`)
       },
     })
-  }
-
-  /** Without a connection, another tab would open as the browser's own error page. */
-  function stayIfOffline(event: { preventDefault(): void }, name: string) {
-    if (navigator.onLine) return
-    event.preventDefault()
-    setMessage({ text: `${name} will open when you’re back online.` })
   }
 
   const unsaved = waiting.filter((item) => !item.cancelled).map((item) => item.spend)
@@ -208,7 +211,7 @@ export function Shell({ userId, timeZone, categories, children }: {
                   key={href}
                   href={href}
                   aria-current={pathname === href ? 'page' : undefined}
-                  onNavigate={(event) => stayIfOffline(event, name)}
+                  onNavigate={(event) => value.stayIfOffline(event, name)}
                 >
                   <svg aria-hidden="true" viewBox="0 0 24 24"><path d={icon} /></svg>
                   {name}

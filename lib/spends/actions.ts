@@ -1,5 +1,6 @@
 'use server'
 
+import { refresh } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { parseSpend } from './input'
 
@@ -16,6 +17,7 @@ async function signedIn() {
 
 function result(action: string, error: { code: string } | null): Result {
   if (error) console.error(`${action} failed`, error.code)
+  else refresh() // Sends the new data with the reply, so a change needs only one trip.
   return { ok: !error }
 }
 
@@ -36,7 +38,7 @@ export async function changeSpend(raw: unknown): Promise<Result> {
   const { data, error } = await supabase
     .from('spends').update({ category_id, amount_paise, note, spent_on }).eq('id', spend.id).select('id')
   // Nothing changed means it was deleted, perhaps on another device.
-  return error ? result('changeSpend', error) : { ok: data.length === 1 }
+  return error || data.length === 1 ? result('changeSpend', error) : { ok: false }
 }
 
 export async function deleteSpend(id: string): Promise<Result> {

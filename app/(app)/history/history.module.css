@@ -1,0 +1,140 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  max-width: 27.5rem;
+  margin: 0 auto;
+  padding: max(2.5rem, calc(env(safe-area-inset-top) + 1rem)) 1.25rem 1.5rem;
+}
+
+.page h1 {
+  font-size: 2.125rem;
+  font-weight: 700;
+  font-stretch: 88%;
+  line-height: 1.1;
+}
+
+.search {
+  flex: none;
+  width: 100%;
+  min-height: 3.125rem;
+  padding: 0 0.875rem;
+  border: 1.5px solid var(--field);
+  border-radius: 12px;
+  background: var(--page);
+  appearance: none;
+}
+
+.filters,
+.actions,
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4375rem;
+}
+
+.filters button,
+.actions button {
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.filters button {
+  background: var(--control);
+}
+
+.filters button[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.days,
+.outline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.days header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0 0.3125rem;
+  border-bottom: 2px solid var(--ink);
+  font-weight: 600;
+}
+
+.days h2 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.days ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.actions {
+  padding: 0.125rem 0 0.875rem;
+}
+
+.actions p {
+  width: 100%;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.move {
+  background: var(--rank-5);
+  color: var(--on-rank);
+}
+
+.more {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.more button {
+  border: 2px solid var(--ink);
+  background: var(--page);
+}
+
+.more .delete {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.main,
+.older {
+  min-height: 3.5rem;
+  border: 0;
+  border-radius: 14px;
+  font-weight: 600;
+}
+
+.main {
+  background: var(--action);
+  color: var(--on-action);
+  font-size: 1.125rem;
+}
+
+.older {
+  background: var(--control);
+}

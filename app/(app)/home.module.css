@@ -42,6 +42,20 @@
   flex: 1;
 }
 
+.latestTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.latestTop a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 .latest h2 {
   font-size: 1.3125rem;
   font-weight: 700;

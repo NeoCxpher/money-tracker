@@ -1,16 +1,15 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { startTransition, useCallback, useEffect, useRef, useState } from 'react'
 import { deleteSpend, saveSpend } from '@/lib/spends/actions'
 import { cancel, loadOutbox, storeOutbox, type Waiting } from '@/lib/spends/outbox'
 import type { Spend } from '@/lib/spends/types'
+import type { useFresh } from './use-fresh'
 
 const QUIET_RETRIES_MS = [2_000, 8_000]
 
 /** Keeps new spends on this phone until the server has them, and sends them one at a time. */
-export function useOutbox(userId: string) {
-  const router = useRouter()
+export function useOutbox(userId: string, track: ReturnType<typeof useFresh>) {
   const [waiting, setWaiting] = useState<Waiting[]>([])
   const [failed, setFailed] = useState(false)
   const items = useRef<Waiting[]>([])
@@ -34,6 +33,7 @@ export function useOutbox(userId: string) {
       tried.add(keyOf(item))
       const { spend, cancelled } = item
       change(items.current.map((other) => (other === item ? { ...item, sent: true } : other)))
+      const whenFresh = track()
       try {
         const { ok } = await (cancelled ? deleteSpend(spend.id) : saveSpend(spend))
         if (!ok) continue
@@ -44,13 +44,10 @@ export function useOutbox(userId: string) {
       if (!cancelled && items.current.some((other) => other.spend.id === spend.id && other.cancelled)) continue
       change(items.current.filter((other) => other.spend.id !== spend.id))
       if (stopped.current) return false
-      // Together, so the row never disappears between "waiting" and "saved".
-      startTransition(() => {
-        setWaiting((shown) => shown.filter((other) => other.spend.id !== spend.id))
-        router.refresh()
-      })
+      // Not before, or the row would disappear between "waiting" and "saved".
+      whenFresh(() => setWaiting((shown) => shown.filter((other) => other.spend.id !== spend.id)))
     }
-  }, [change, router])
+  }, [change, track])
 
   const flush = useCallback(async () => {
     const run = async () => {

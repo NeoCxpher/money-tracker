@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { monthRange, shortDay } from '@/lib/dates'
 import { formatPaise } from '@/lib/money'
 import { rankCategories } from '@/lib/ranks'
@@ -19,8 +20,8 @@ export function Home({ month, today, saved, totals }: {
   saved: Spend[]
   totals: CategoryTotal[]
 }) {
-  const { categories, waiting, openAdd } = useShell()
-  const spends = mergeSpends(saved, waiting)
+  const { categories, waiting, changes, openAdd, stayIfOffline } = useShell()
+  const spends = mergeSpends(saved, waiting, changes)
   const total = totals.reduce((sum, { paise }) => sum + paise, 0) + waitingTotal(saved, waiting, monthRange(today))
 
   if (spends.length === 0) {
@@ -48,7 +49,10 @@ export function Home({ month, today, saved, totals }: {
       <header className={styles.intro}><h1>{month}</h1></header>
       <div className={wallet.wallet}><Pocket total={total} /></div>
       <section className={styles.latest}>
-        <h2>Latest</h2>
+        <div className={styles.latestTop}>
+          <h2>Latest</h2>
+          <Link href="/history" onNavigate={(event) => stayIfOffline(event, 'History')}>See all</Link>
+        </div>
         <ul>
           {spends.slice(0, LATEST).map((spend) => (
             <li key={spend.id}>
