@@ -32,9 +32,9 @@ The last two need `npx supabase start`. `npm run test:e2e` also needs `npx playw
 
 This has not been done yet.
 
-1. **Email sender.** New free Supabase projects [can't change their sign-in emails](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier) without your own email sender, and the default email has a link instead of a code. A sender needs a web address you own.
+1. **Email sender.** New free Supabase projects [can't change their sign-in emails](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier) until you connect your own email sender, and the default email has a link instead of a code. A free Gmail account works for a small group. Make a separate one for the app, turn on 2-Step Verification, and create an [app password](https://myaccount.google.com/apppasswords). Google stops a Gmail account at [500 emails a day](https://support.google.com/mail/answer/22839).
 2. **Database.** Create a Supabase project, then run `npx supabase link` and `npx supabase db push`.
-3. **Sign-in settings.** In the project's Auth settings, connect the email sender, use `supabase/templates/code.html` for both the "Confirm signup" and "Magic link" emails with the subject "Your Money tracker code", set codes to six digits that expire after 600 seconds, and allow one email every 60 seconds.
+3. **Sign-in settings.** In the project's Auth settings, turn on custom SMTP (for Gmail: host `smtp.gmail.com`, port 587, the Gmail address as both sender and username, and the app password), use `supabase/templates/code.html` for both the "Confirm signup" and "Magic link" emails with the subject "Your Money tracker code", set codes to six digits that expire after 600 seconds, and allow one email every 60 seconds.
 4. **Hosting.** Import this repository into Vercel and add the two variables from `.env.example`, using the project's URL and publishable key.
 
 Don't run `supabase config push`. The local settings have loose sign-in limits for the tests.
