@@ -1,0 +1,57 @@
+.wallet {
+  display: flex;
+  flex-direction: column;
+}
+
+.strip,
+.pocket {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 1rem;
+}
+
+.strip {
+  align-items: center;
+  min-height: 3.625rem;
+  margin-bottom: -0.625rem;
+  padding: 0.25rem 1rem 0.875rem;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 -2px 0 var(--page);
+  color: var(--on-rank);
+  font-weight: 600;
+}
+
+.strip b {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-stretch: 88%;
+}
+
+.strip[data-rank='1'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.strip[data-rank='2'] {
+  background: var(--rank-2);
+}
+
+.strip[data-rank='3'] {
+  background: var(--rank-3);
+}
+
+.pocket {
+  position: relative;
+  align-items: baseline;
+  padding: 1.125rem;
+  border-radius: 12px 12px 26px 26px;
+  background: var(--pocket);
+  color: var(--on-pocket);
+}
+
+.pocket b {
+  font-size: 1.625rem;
+  font-weight: 700;
+  font-stretch: 85%;
+}
