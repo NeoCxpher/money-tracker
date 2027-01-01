@@ -59,7 +59,7 @@ test('the email has a code and no link', async ({ page }) => {
     `http://127.0.0.1:54324/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`,
   )
   const [message] = (await search.json()).messages
-  expect(message.Subject).toBe('Your Money tracker code')
+  expect(message.Subject).toBe('Your Pocketwise code')
   const body = await (await page.request.get(`http://127.0.0.1:54324/api/v1/message/${message.ID}`)).json()
   expect(body.HTML).not.toContain('href')
 })

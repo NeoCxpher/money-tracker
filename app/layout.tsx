@@ -5,7 +5,7 @@ import './globals.css'
 const anek = Anek_Latin({ subsets: ['latin'], axes: ['wdth'], variable: '--font-anek' })
 
 export const metadata: Metadata = {
-  title: 'Money tracker',
+  title: 'Pocketwise',
   description: 'See where your money goes.',
   robots: { index: false, follow: false },
 }
