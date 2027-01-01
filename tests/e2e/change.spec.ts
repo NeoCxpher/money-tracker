@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { newEmail, signIn } from './helpers/mail'
-import { addSpend, databaseOf, expectSaved, message } from './helpers/spends'
+import { addSpend, databaseOf, expectSaved, message, reload } from './helpers/spends'
 
 const row = (page: Page, note: string) => page.getByRole('listitem').filter({ hasText: note })
 const open = (page: Page, note: string) => row(page, note).getByRole('button', { name: note }).click()
@@ -59,7 +59,7 @@ test('edit the amount, note and date', async ({ page }) => {
   await expect(yesterday.getByText('Cab to the station')).toBeVisible()
   await expect(yesterday.getByTestId('day-total')).toHaveText('₹150')
   await expect.poll(() => saved(page)).toContain('Cab to the station 15000 Travel')
-  await page.reload()
+  await reload(page)
   await expect(yesterday.getByTestId('day-total')).toHaveText('₹150')
 })
 
@@ -67,7 +67,7 @@ test('paise survive an edit that doesn’t touch the amount', async ({ page }) =
   await historyWithAuto(page)
   const database = await databaseOf(page)
   await database.from('spends').update({ amount_paise: 9950 }).eq('note', 'Chai')
-  await page.reload()
+  await reload(page)
   await open(page, 'Chai')
   await row(page, 'Chai').getByRole('button', { name: 'Edit' }).click()
   const screen = page.getByRole('dialog')
@@ -88,7 +88,7 @@ test('delete, then undo, puts it back where it was', async ({ page }) => {
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByRole('listitem').nth(1)).toContainText('Chai')
   await expect.poll(async () => (await saved(page)).length).toBe(2)
-  await page.reload()
+  await reload(page)
   await expect(page.getByRole('listitem').nth(1)).toContainText('Chai')
 })
 
@@ -99,7 +99,7 @@ test('an Undo pressed straight away is not overtaken by the delete', async ({ pa
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(row(page, 'Chai')).toBeVisible()
   await page.waitForTimeout(1_500)
-  await page.reload()
+  await reload(page)
   await expect(row(page, 'Chai')).toBeVisible()
   expect(await saved(page)).toHaveLength(2)
 })

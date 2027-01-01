@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { newEmail, signIn, waitForNextCode } from './helpers/mail'
-import { addSpend, expectSaved, message } from './helpers/spends'
+import { addSpend, expectSaved, message, reload } from './helpers/spends'
 
 /** Stop every save, as if the server could not be reached. */
 const isSave = (route: Route) => Boolean(route.request().headers()['next-action'])
@@ -23,7 +23,7 @@ test('adding offline shows the spend, then saves it', async ({ page, context }) 
   await expect(page.getByText('Today, Travel')).toBeVisible()
   await expect(message(page, 'You’re offline')).toHaveCount(0)
   await expectSaved(page)
-  await page.reload()
+  await reload(page)
   await expect(page.getByText('Auto rickshaw')).toHaveCount(1)
   await expect(page.getByTestId('spent')).toHaveText('₹80')
 })
@@ -36,11 +36,11 @@ test('a lost reply does not count twice', async ({ page }) => {
   await addSpend(page, '80', 'Travel', 'Auto rickshaw')
   await expect.poll(() => sent).toBeGreaterThan(0)
   await expect(page.getByText('Today, waiting to sync')).toBeVisible()
-  await page.reload()
+  await reload(page)
   await expect(page.getByTestId('spent')).toHaveText('₹80')
   await expect(page.getByText('Auto rickshaw')).toHaveCount(1)
-  await page.unroute('**/*')
-  await page.reload()
+  await page.unrouteAll({ behavior: 'wait' })
+  await reload(page)
   await expectSaved(page)
   await expect(page.getByTestId('spent')).toHaveText('₹80')
   await expect(page.getByText('Auto rickshaw')).toHaveCount(1)
@@ -53,7 +53,7 @@ test('a failed save says what, and Try again saves it', async ({ page }) => {
   await addSpend(page, '80', 'Travel', 'Auto rickshaw')
   await expect(message(page, '₹80 for Auto rickshaw isn’t saved online')).toBeVisible({ timeout: 20_000 })
   await expect(page.getByText('It’s still safe on this phone.')).toBeVisible()
-  await page.unroute('**/*')
+  await page.unrouteAll({ behavior: 'wait' })
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByText('Today, Travel')).toBeVisible()
   await expectSaved(page)
@@ -102,7 +102,7 @@ test('Undo while offline leaves nothing behind', async ({ page, context }) => {
   await expect(page.getByText('Your first payment goes here')).toBeVisible()
   await context.setOffline(false)
   await expectSaved(page)
-  await page.reload()
+  await reload(page)
   await expect(page.getByText('Your first payment goes here')).toBeVisible()
 })
 

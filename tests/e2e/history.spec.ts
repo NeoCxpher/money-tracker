@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { newEmail, signIn } from './helpers/mail'
-import { addSpend, databaseOf, expectSaved, openAdd } from './helpers/spends'
+import { addSpend, databaseOf, expectSaved, openAdd, reload } from './helpers/spends'
 
 const openHistory = async (page: Page) => {
   await page.getByRole('link', { name: 'History' }).click()
@@ -14,6 +14,7 @@ async function withThreeSpends(page: Page) {
   await addSpend(page, '5', 'Food')
   await expectSaved(page)
   await openHistory(page)
+  await expect(page.getByTestId('day-total')).toHaveText('₹185') // The heading shows before the spends do.
 }
 
 test('spends are grouped by day with totals', async ({ page }) => {
@@ -30,7 +31,7 @@ test('search finds a note or category, in capitals or not, and survives a reload
   await expect(page.getByText('Chai')).toHaveCount(0)
   await expect(page.getByText('Auto to the station')).toBeVisible()
   await expect(page).toHaveURL(/q=AUTO/)
-  await page.reload()
+  await reload(page)
   await expect(page.getByLabel('Search your spending')).toHaveValue('AUTO')
   await expect(page.getByText('Auto to the station')).toBeVisible()
   await expect(page.getByText('Chai')).toHaveCount(0)

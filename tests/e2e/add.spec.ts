@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { newEmail, signIn } from './helpers/mail'
-import { addSpend, expectSaved, message, openAdd } from './helpers/spends'
+import { addSpend, expectSaved, message, openAdd, reload } from './helpers/spends'
 
 test('a ₹120 cash spend shows on home at once, and stays', async ({ page }) => {
   await signIn(page, newEmail())
@@ -17,7 +17,7 @@ test('a ₹120 cash spend shows on home at once, and stays', async ({ page }) =>
   await expect(page.getByText('Today, Travel')).toBeVisible()
   await expect(page.getByTestId('spent')).toHaveText('₹120')
   await expectSaved(page)
-  await page.reload()
+  await reload(page)
   await expect(page.getByText('Auto to the station')).toHaveCount(1)
   await expect(page.getByTestId('spent')).toHaveText('₹120')
 })
@@ -29,7 +29,7 @@ test('Undo takes the spend back', async ({ page }) => {
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByText('Your first payment goes here')).toBeVisible()
   await expectSaved(page)
-  await page.reload()
+  await reload(page)
   await expect(page.getByText('Your first payment goes here')).toBeVisible()
   await expect(page.getByText('₹0')).toBeVisible()
 })

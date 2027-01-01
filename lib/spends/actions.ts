@@ -47,3 +47,8 @@ export async function deleteSpend(id: string): Promise<Result> {
   const { error } = await supabase.from('spends').delete().eq('id', id)
   return result('deleteSpend', error)
 }
+
+/** Bring what is on screen up to date without saving anything. */
+export async function getFresh(): Promise<void> {
+  refresh()
+}

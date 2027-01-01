@@ -10,7 +10,7 @@ export type Waiting = {
   cancelled: boolean
 }
 
-const keyFor = (userId: string) => `outbox:${userId}`
+export const keyFor = (userId: string) => `outbox:${userId}`
 
 export function loadOutbox(userId: string): Waiting[] {
   try {

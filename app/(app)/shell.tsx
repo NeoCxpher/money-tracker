@@ -5,8 +5,9 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore,
 } from 'react'
+import { dateIn } from '@/lib/dates'
 import { formatPaise } from '@/lib/money'
-import { changeSpend, deleteSpend, saveSpend } from '@/lib/spends/actions'
+import { changeSpend, deleteSpend, getFresh } from '@/lib/spends/actions'
 import type { Changes, Waiting } from '@/lib/spends/outbox'
 import type { Category, Spend } from '@/lib/spends/types'
 import styles from './shell.module.css'
@@ -52,6 +53,8 @@ const TABS = [
   { href: '/history', name: 'History', icon: 'M5 6h14M5 12h14M5 18h9' },
 ]
 
+const DOUBLE_TAP_MS = 350
+
 const nameOf = (spend: Spend) => spend.note || 'Cash'
 
 export function Shell({ userId, timeZone, categories, children }: {
@@ -75,6 +78,8 @@ export function Shell({ userId, timeZone, categories, children }: {
   const opener = useRef<Element | null>(null)
   const openedId = useRef('')
   const pushed = useRef(false)
+  const closing = useRef(false)
+  const closedAt = useRef(-Infinity)
   const edited = editing && params.get('edit') === editing.id ? editing : null
   const open = params.has('add') || edited !== null
 
@@ -89,6 +94,9 @@ export function Shell({ userId, timeZone, categories, children }: {
   }, [])
 
   const close = useCallback(() => {
+    if (closing.current) return // Going back takes a moment, and a second press must not go back again.
+    closing.current = true
+    closedAt.current = performance.now()
     if (pushed.current) return window.history.back()
     const url = new URL(window.location.href)
     url.searchParams.delete('add')
@@ -97,6 +105,7 @@ export function Shell({ userId, timeZone, categories, children }: {
   }, [])
 
   useEffect(() => {
+    closing.current = false
     if (open) return
     pushed.current = false
     // An edited spend may have moved to another day, so look for its new place.
@@ -150,7 +159,11 @@ export function Shell({ userId, timeZone, categories, children }: {
       apply(spend.id, null, () => deleteSpend(spend.id), `Couldn’t delete ${nameOf(spend)}.`)
       setMessage({
         text: `${nameOf(spend)} deleted`,
-        undo: () => apply(spend.id, spend, () => saveSpend(spend), `Couldn’t bring back ${nameOf(spend)}.`),
+        undo() {
+          // Through the same safe list as new spends, so a lost connection can't lose it.
+          setChanges((shown) => new Map([...shown].filter(([id]) => id !== spend.id)))
+          add(spend, queue.current)
+        },
       })
     },
     stayIfOffline(event, name) {
@@ -158,9 +171,10 @@ export function Shell({ userId, timeZone, categories, children }: {
       event.preventDefault()
       setMessage({ text: `${name} will open when you’re back online.` })
     },
-  }), [apply, categories, changes, openScreen, update, waiting])
+  }), [add, apply, categories, changes, openScreen, update, waiting])
 
   function save(spend: Spend) {
+    if (closing.current) return
     close()
     if (edited) {
       update(edited, spend, 'Changes saved')
@@ -176,6 +190,24 @@ export function Shell({ userId, timeZone, categories, children }: {
       },
     })
   }
+
+  // Phones keep an app open for days, so catch up when it is opened again on a new day.
+  const shownDay = useRef('')
+  useEffect(() => {
+    shownDay.current = dateIn(timeZone, new Date())
+  }, [categories, timeZone])
+  useEffect(() => {
+    const reopened = () => {
+      if (document.visibilityState !== 'visible' || !navigator.onLine) return
+      if (dateIn(timeZone, new Date()) !== shownDay.current) getFresh().catch(() => {})
+    }
+    document.addEventListener('visibilitychange', reopened)
+    window.addEventListener('online', reopened)
+    return () => {
+      document.removeEventListener('visibilitychange', reopened)
+      window.removeEventListener('online', reopened)
+    }
+  }, [timeZone])
 
   const unsaved = waiting.filter((item) => !item.cancelled).map((item) => item.spend)
 
@@ -204,7 +236,15 @@ export function Shell({ userId, timeZone, categories, children }: {
               </div>
             )}
           </div>
-          <div className={styles.dock}>
+          <div
+            className={styles.dock}
+            onClickCapture={(event) => {
+              // The second tap of a double tap on the button that was just here.
+              if (performance.now() - closedAt.current > DOUBLE_TAP_MS) return
+              event.preventDefault()
+              event.stopPropagation()
+            }}
+          >
             <nav aria-label="Main">
               {TABS.map(({ href, name, icon }) => (
                 <Link

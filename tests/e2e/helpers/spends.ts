@@ -18,6 +18,7 @@ export async function addSpend(page: Page, rupees: string, category: string, not
   if (note) await screen.getByLabel('What was it for? (optional)').fill(note)
   await screen.getByRole('button', { name: /^Add ₹/ }).click()
   await expect(screen).toBeHidden()
+  await page.waitForTimeout(400) // For this long, the bottom bar ignores taps as part of a double tap.
 }
 
 /** Wait until nothing is left to save. */
@@ -40,4 +41,10 @@ export async function databaseOf(page: Page) {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     { global: { headers: { Authorization: `Bearer ${session.access_token}` } }, auth: { persistSession: false } },
   )
+}
+
+/** Reload, and wait until the page has finished arriving. Until then, parts of it can be there twice, one hidden. */
+export async function reload(page: Page) {
+  await page.reload()
+  await expect(page.locator('[hidden][id^="S:"]')).toHaveCount(0)
 }
