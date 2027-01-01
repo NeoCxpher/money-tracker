@@ -84,3 +84,15 @@ test('a new code can be sent once the wait is over', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(alert(page)).toHaveText(WRONG)
 })
+
+test('a reload while fetching the code does not lock you out', async ({ page }) => {
+  const email = newEmail()
+  const code = await requestCode(page, email)
+  await page.reload()
+  await page.getByLabel('Email address').fill(email)
+  await page.getByRole('button', { name: 'Email me a code' }).click()
+  await expect(alert(page)).toContainText('Wait a minute')
+  await page.getByLabel('Six-digit code').fill(code)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL('/')
+})

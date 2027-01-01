@@ -1,6 +1,6 @@
 # Money tracker
 
-An expense tracker for India that fills itself in from bank payment emails. It installs from the browser on iPhone and Android.
+An expense tracker for India. It will fill itself in from bank payment emails and install from the browser on iPhone and Android.
 
 So far you can sign in with a code sent to your email and see your own empty home screen. The plans are in `docs/superpowers/plans/`.
 

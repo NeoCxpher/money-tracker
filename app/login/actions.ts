@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { cleanCode, cleanEmail } from '@/lib/auth/input'
-import { authMessage } from '@/lib/auth/messages'
+import { authMessage, codeWasJustSent } from '@/lib/auth/messages'
 import { createClient } from '@/lib/supabase/server'
 
 export type LoginState = {
@@ -21,7 +21,14 @@ export async function sendCode(prev: LoginState, form: FormData): Promise<LoginS
 
   const supabase = await createClient()
   const { error } = await supabase.auth.signInWithOtp({ email })
-  if (error) return { step: prev.step, email, error: authMessage(error.code), notice: null }
+  if (error) {
+    // Someone who reloaded while fetching their code still needs somewhere to type it.
+    if (codeWasJustSent(error)) {
+      return { step: 'code', email, error: authMessage(error.code), notice: null }
+    }
+    const code = error.code === 'over_email_send_rate_limit' ? 'email_limit_reached' : error.code
+    return { step: prev.step, email, error: authMessage(code), notice: null }
+  }
 
   const again = prev.step === 'code'
   return {
