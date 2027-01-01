@@ -7,6 +7,7 @@ const anek = Anek_Latin({ subsets: ['latin'], axes: ['wdth'], variable: '--font-
 export const metadata: Metadata = {
   title: 'Money tracker',
   description: 'See where your money goes.',
+  robots: { index: false, follow: false },
 }
 
 export const viewport: Viewport = {

@@ -58,6 +58,10 @@ main {
   color: var(--ink);
 }
 
+h1 {
+  text-wrap: balance;
+}
+
 h1,
 h2,
 p {
