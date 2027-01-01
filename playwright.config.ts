@@ -8,6 +8,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:3000',
     trace: 'retain-on-failure',
+    actionTimeout: 10_000,
     // Only needed where Playwright's own browser can't be downloaded.
     launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
   },

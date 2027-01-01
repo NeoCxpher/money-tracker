@@ -1,3 +1,4 @@
+import { LoginForm } from './login-form'
 import styles from './login.module.css'
 
 export default function LoginPage() {
@@ -17,6 +18,7 @@ export default function LoginPage() {
         <div className={styles.strip} data-rank="3"><span>Travel</span><b>₹3,180</b></div>
         <div className={styles.pocket}><span>Spent so far</span><b>₹17,880</b></div>
       </div>
+      <LoginForm />
     </main>
   )
 }
