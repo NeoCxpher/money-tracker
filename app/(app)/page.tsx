@@ -1,31 +1,24 @@
-import { redirect } from 'next/navigation'
-import { monthName } from '@/lib/dates'
-import { createClient } from '@/lib/supabase/server'
-import wallet from '../wallet.module.css'
+import { dateIn, monthName } from '@/lib/dates'
+import { findSpends, getPerson, monthTotals } from '@/lib/spends/read'
 import { signOut } from './actions'
+import { Home } from './home'
 import styles from './home.module.css'
 
-export default async function HomePage() {
-  const supabase = await createClient()
-  const { data: session } = await supabase.auth.getClaims()
-  if (!session) redirect('/login')
+// More than Home shows, so it can tell which spends on the phone are already saved.
+const NEWEST = 50
 
-  const { data: profile, error } = await supabase.from('profiles').select('time_zone').single()
-  if (error) throw error
+export default async function HomePage() {
+  const { email, timeZone } = await getPerson()
+  const now = new Date()
+  const today = dateIn(timeZone, now)
+  const [{ spends }, totals] = await Promise.all([findSpends('', null, NEWEST), monthTotals(today)])
 
   return (
     <main className={styles.page}>
-      <header className={styles.intro}>
-        <h1>Your {monthName(profile.time_zone, new Date())} starts here</h1>
-        <p>Adding spending arrives in the next version.</p>
-      </header>
-      <div className={wallet.wallet}>
-        <div className={styles.slot}>Your first payment goes here</div>
-        <div className={wallet.pocket}><span>Spent so far</span><b>₹0</b></div>
-      </div>
+      <Home month={monthName(timeZone, now)} today={today} saved={spends} totals={totals} />
       <form action={signOut} className={styles.account}>
         <p>
-          Signed in as <b>{session.claims.email}</b>
+          Signed in as <b>{email}</b>
         </p>
         <button>Sign out</button>
       </form>

@@ -13,6 +13,12 @@
   --pocket-text: #c9c9c9;
   --track: #4a4a4a;
   --error: #b3261e;
+  --line: #dedede;
+  --field: #7a7a7a;
+  --key: #efefef;
+  --pill: #e6e6e6;
+  --bar-offline: #e6e6e6;
+  --bar-failed: #ffd9d2;
   --rank-2: #a6a6a6;
   --rank-3: #b8b8b8;
   --rank-4: #c8c8c8;
@@ -33,6 +39,12 @@
     --pocket: #2a2a2a;
     --track: #484848;
     --error: #ff9c8f;
+    --line: #333333;
+    --field: #808080;
+    --key: #242424;
+    --pill: #333333;
+    --bar-offline: #333333;
+    --bar-failed: #6b2430;
   }
 }
 

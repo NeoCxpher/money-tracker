@@ -1,6 +1,6 @@
 'use client'
 
-import styles from './home.module.css'
+import styles from './(app)/home.module.css'
 
 export default function HomeError({ retry }: { retry: () => void }) {
   return (

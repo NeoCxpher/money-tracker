@@ -1,0 +1,50 @@
+.swatch {
+  flex: none;
+  width: 1.875rem;
+  height: 1.1875rem;
+  border-radius: 4px;
+  background: var(--rank-6);
+}
+
+.swatch[data-rank='1'] {
+  background: var(--accent);
+}
+
+.swatch[data-rank='2'] {
+  background: var(--rank-2);
+}
+
+.swatch[data-rank='3'] {
+  background: var(--rank-3);
+}
+
+.swatch[data-rank='4'] {
+  background: var(--rank-4);
+}
+
+.swatch[data-rank='5'] {
+  background: var(--rank-5);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.text b {
+  font-weight: 600;
+}
+
+.text span {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.amount {
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-stretch: 90%;
+}
