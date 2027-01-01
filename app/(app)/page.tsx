@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { monthName } from '@/lib/month'
+import { monthName } from '@/lib/dates'
 import { createClient } from '@/lib/supabase/server'
 import wallet from '../wallet.module.css'
 import { signOut } from './actions'
