@@ -2,7 +2,7 @@
 
 An expense tracker for India. It will fill itself in from bank payment emails and install from the browser on iPhone and Android.
 
-So far you can sign in with a code sent to your email and see your own empty home screen. The plans are in `docs/superpowers/plans/`.
+So far you can sign in with a code sent to your email, add what you spend (with or without a connection), see the month so far, and search, move, edit or delete past spending. The plans are in `docs/superpowers/plans/`.
 
 ## Run it on your computer
 
