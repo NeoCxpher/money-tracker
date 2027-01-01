@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 test('sign-in page has the app look', async ({ page }) => {
   await page.goto('/login')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('See where your money goes')
+  await expect(page).toHaveTitle('Pocketwise')
   await expect(page.locator('main')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Anek Latin')
 })

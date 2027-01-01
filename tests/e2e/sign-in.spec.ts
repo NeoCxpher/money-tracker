@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { newEmail, requestCode } from './helpers/mail'
+import { newEmail, requestCode, waitForNextCode } from './helpers/mail'
 
 const WRONG = 'That code is wrong or has expired. Check it, or send a new one.'
 
@@ -59,7 +59,7 @@ test('the email has a code and no link', async ({ page }) => {
     `http://127.0.0.1:54324/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`,
   )
   const [message] = (await search.json()).messages
-  expect(message.Subject).toBe('Your Money tracker code')
+  expect(message.Subject).toBe('Your Pocketwise code')
   const body = await (await page.request.get(`http://127.0.0.1:54324/api/v1/message/${message.ID}`)).json()
   expect(body.HTML).not.toContain('href')
 })
@@ -77,7 +77,7 @@ test('losing the connection explains instead of breaking', async ({ page, contex
 test('a new code can be sent once the wait is over', async ({ page }) => {
   const email = newEmail()
   const first = await requestCode(page, email)
-  await page.waitForTimeout(5_500) // Longer than max_frequency in supabase/config.jsonc.
+  await waitForNextCode(page)
   await page.getByRole('button', { name: 'Send a new code' }).click()
   await expect(page.getByRole('status')).toHaveText('We sent a new code. The old one no longer works.')
   await page.getByLabel('Six-digit code').fill(first)

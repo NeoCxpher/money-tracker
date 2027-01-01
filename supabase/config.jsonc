@@ -287,11 +287,11 @@
       // New people get "confirmation", returning people get "magic_link". Both are the same code.
       "template": {
         "confirmation": {
-          "subject": "Your Money tracker code",
+          "subject": "Your Pocketwise code",
           "content_path": "./supabase/templates/code.html"
         },
         "magic_link": {
-          "subject": "Your Money tracker code",
+          "subject": "Your Pocketwise code",
           "content_path": "./supabase/templates/code.html"
         }
       },

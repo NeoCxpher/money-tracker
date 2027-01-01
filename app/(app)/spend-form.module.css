@@ -1,0 +1,165 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--page);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 27.5rem;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: max(1.5rem, calc(env(safe-area-inset-top) + 0.75rem)) 1.25rem
+    max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.top h1 {
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.top h1:focus {
+  outline: none;
+}
+
+.top button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.amount {
+  font-size: 5.25rem;
+  font-weight: 700;
+  font-stretch: 80%;
+  line-height: 1;
+  text-align: center;
+}
+
+.amount[data-long] {
+  font-size: min(4.25rem, 18vw);
+}
+
+.categories,
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.categories {
+  gap: 0.5rem;
+}
+
+.categories button {
+  min-height: 3rem;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--control);
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.categories button[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+}
+
+.field label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--control);
+}
+
+.keys {
+  gap: 0.375rem;
+}
+
+.keys button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.375rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--key);
+  font-size: 1.5625rem;
+  font-weight: 600;
+}
+
+.keys svg {
+  width: 1.625rem;
+  height: 1.625rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.error {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.save {
+  flex: none;
+  min-height: 3.5rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--action);
+  color: var(--on-action);
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
+/* Keep everything on one screen on shorter phones. */
+@media (max-height: 740px) {
+  .form {
+    gap: 0.625rem;
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+  }
+
+  .amount {
+    font-size: 3.75rem;
+  }
+
+  .amount[data-long] {
+    font-size: min(3.75rem, 18vw);
+  }
+
+  .categories button,
+  .keys button {
+    min-height: 2.75rem;
+  }
+}
